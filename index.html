@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>shinythunder — Editable &amp; Viewable Workspace</title>
+  <meta name="description" content="A calm, block-based workspace where users can create workspaces and pages, edit rich structured content or Markdown, and view clean publication-ready documents." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e5c58'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='sans-serif' font-size='18' font-weight='700' fill='%23ffffff'%3ES%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="appShell" class="app-shell">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="sidebar" aria-label="Workspace navigation">
+      <div class="sidebar-top">
+        <button id="workspaceSwitcherBtn" class="workspace-switcher" type="button" aria-label="Switch or manage workspaces">
+          <span class="workspace-switcher-left">
+            <span id="activeWsBadge" class="workspace-badge" aria-hidden="true">S</span>
+            <span class="workspace-meta">
+              <span id="activeWsName" class="workspace-name">shinythunder</span>
+              <span id="activeWsCount" class="workspace-count">0 pages</span>
+            </span>
+          </span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m7 15 5 5 5-5"/><path d="m7 9 5-5 5 5"/>
+          </svg>
+        </button>
+
+        <button id="openSearchBtn" class="sidebar-search-btn" type="button" aria-label="Search pages">
+          <span class="sidebar-search-left">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <span>Search pages…</span>
+          </span>
+          <kbd class="kbd">⌘K</kbd>
+        </button>
+
+        <div class="sidebar-actions">
+          <button id="newPageBtn" class="btn-new-page" type="button">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M5 12h14"/><path d="M12 5v14"/>
+            </svg>
+            <span>New page</span>
+          </button>
+          <button id="openTemplatesBtn" class="btn-template-trigger" type="button" title="New page from template" aria-label="New page from template">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-filters" role="tablist" aria-label="Filter pages">
+        <button class="filter-tab active" type="button" role="tab" data-filter="all" aria-selected="true">All</button>
+        <button class="filter-tab" type="button" role="tab" data-filter="pinned" aria-selected="false">Pinned</button>
+        <button class="filter-tab" type="button" role="tab" data-filter="archived" aria-selected="false">Archived</button>
+      </div>
+
+      <div id="tagFilterRow" class="tag-chip-row hidden" aria-label="Filter by tag"></div>
+
+      <nav class="sidebar-scroll" aria-label="Pages">
+        <ul id="pageList" class="page-list"></ul>
+        <div id="sidebarEmpty" class="sidebar-empty hidden">No matching pages found.</div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-footer-group">
+          <button id="importBtn" class="icon-btn" type="button" title="Import JSON or Markdown" aria-label="Import file">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/>
+            </svg>
+          </button>
+          <button id="exportWorkspaceBtn" class="icon-btn" type="button" title="Export workspace JSON" aria-label="Export workspace">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+            </svg>
+          </button>
+          <button id="manageWorkspacesFooterBtn" class="icon-btn" type="button" title="Manage workspaces" aria-label="Manage workspaces">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>
+            </svg>
+          </button>
+        </div>
+        <button id="themeToggleBtn" class="icon-btn" type="button" title="Toggle light/dark theme" aria-label="Toggle theme">
+          <svg id="themeIconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <svg id="themeIconMoon" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+        </button>
+      </div>
+    </aside>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+    <!-- Main Workspace Area -->
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="sidebarToggleBtn" class="icon-btn" type="button" title="Toggle sidebar" aria-label="Toggle sidebar">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/>
+            </svg>
+          </button>
+          <div class="breadcrumb" aria-label="Current location">
+            <span id="breadcrumbWs" class="breadcrumb-workspace">shinythunder</span>
+            <span class="breadcrumb-sep" aria-hidden="true">/</span>
+            <span id="breadcrumbPage" class="breadcrumb-page">Getting Started</span>
+          </div>
+          <span id="saveIndicator" class="save-indicator" aria-live="polite">
+            <span class="save-dot" aria-hidden="true"></span>
+            <span id="saveText">Saved</span>
+          </span>
+        </div>
+
+        <div class="topbar-center">
+          <div class="mode-switch" role="group" aria-label="Document mode">
+            <button id="modeEditBtn" class="mode-btn active" type="button" data-mode="edit" title="Edit mode (⌘E)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+              </svg>
+              <span>Edit</span>
+            </button>
+            <button id="modeSplitBtn" class="mode-btn" type="button" data-mode="split" title="Split Edit & View">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 3v18"/>
+              </svg>
+              <span>Split</span>
+            </button>
+            <button id="modeViewBtn" class="mode-btn" type="button" data-mode="view" title="View mode (⌘E)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+              <span>View</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button id="rawMdToggleBtn" class="btn-subtle" type="button" title="Toggle Markdown source editor">
+            <span>Markdown</span>
+          </button>
+          <button id="pinPageBtn" class="icon-btn" type="button" title="Pin page" aria-label="Pin page">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>
+            </svg>
+          </button>
+          <button id="pageMenuBtn" class="icon-btn" type="button" title="Page actions" aria-label="More page actions">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <section id="stage" class="stage mode-edit" aria-label="Document workspace">
+        <!-- Editor Pane -->
+        <div id="editorPane" class="pane pane-editor">
+          <div id="editorContent" class="doc-container"></div>
+        </div>
+
+        <!-- Viewer Pane -->
+        <div id="viewerPane" class="pane pane-viewer">
+          <article id="viewerContent" class="doc-container"></article>
+        </div>
+
+        <!-- Table of Contents Outline (View mode, wide screens) -->
+        <aside id="outlineRail" class="outline-rail" aria-label="Document outline">
+          <p class="outline-title">On this page</p>
+          <ul id="outlineList" class="outline-list"></ul>
+        </aside>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input id="importFileInput" type="file" accept=".json,.md,.markdown,.txt" class="hidden" />
+  <input id="imageFileInput" type="file" accept="image/*" class="hidden" />
+
+  <!-- Workspaces Modal -->
+  <div id="workspacesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="workspacesModalTitle">
+    <div class="modal modal-wide">
+      <div class="modal-header">
+        <h2 id="workspacesModalTitle" class="modal-title">Workspaces</h2>
+        <button class="icon-btn" type="button" data-close-modal="workspacesModal" aria-label="Close">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="workspaceList" class="ws-list"></div>
+        <form id="createWorkspaceForm" style="display:flex; flex-direction:column; gap:10px; padding-top:8px; border-top:1px solid var(--border-subtle);">
+          <label class="field-label">
+            Add a new workspace
+            <div style="display:flex; gap:8px;">
+              <input id="newWorkspaceNameInput" class="text-input" type="text" placeholder="e.g. Design System, Personal Notes…" maxlength="48" required />
+              <button class="btn-primary" type="submit" style="white-space:nowrap;">Create</button>
+            </div>
+          </label>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Templates Modal -->
+  <div id="templatesModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="templatesModalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="templatesModalTitle" class="modal-title">Create from template</h2>
+        <button class="icon-btn" type="button" data-close-modal="templatesModal" aria-label="Close">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="template-grid">
+          <button class="template-card" type="button" data-template="blank">
+            <span class="template-card-icon">📄</span>
+            <span class="template-card-title">Blank page</span>
+            <span class="template-card-desc">Start fresh with a title and empty paragraph.</span>
+          </button>
+          <button class="template-card" type="button" data-template="brief">
+            <span class="template-card-icon">🧭</span>
+            <span class="template-card-title">Project brief</span>
+            <span class="template-card-desc">Goals, scope, milestones, and open questions.</span>
+          </button>
+          <button class="template-card" type="button" data-template="checklist">
+            <span class="template-card-icon">✅</span>
+            <span class="template-card-title">Task checklist</span>
+            <span class="template-card-desc">Actionable to-do list grouped by priority.</span>
+          </button>
+          <button class="template-card" type="button" data-template="notes">
+            <span class="template-card-icon">📝</span>
+            <span class="template-card-title">Meeting notes</span>
+            <span class="template-card-desc">Agenda, discussion highlights, and next steps.</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Search Modal -->
+  <div id="searchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Search all pages">
+    <div class="modal modal-wide">
+      <div class="search-input-wrap">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--text-muted); flex-shrink:0;" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+        <input id="searchModalInput" class="search-modal-input" type="text" placeholder="Search titles, content, or tags across all workspaces…" autocomplete="off" />
+        <kbd class="kbd">ESC</kbd>
+      </div>
+      <div id="searchResults" class="search-results"></div>
+    </div>
+  </div>
+
+  <!-- Emoji Picker Popover -->
+  <div id="emojiPopover" class="popover hidden" role="dialog" aria-label="Choose page icon">
+    <div id="emojiGrid" class="emoji-grid"></div>
+  </div>
+
+  <!-- Page Actions Menu -->
+  <div id="pageMenuPopover" class="menu-popover hidden" role="menu">
+    <button id="menuDuplicatePage" class="menu-item" type="button" role="menuitem">Duplicate page</button>
+    <button id="menuCopyMd" class="menu-item" type="button" role="menuitem">Copy as Markdown</button>
+    <button id="menuDownloadMd" class="menu-item" type="button" role="menuitem">Download .md file</button>
+    <button id="menuArchivePage" class="menu-item" type="button" role="menuitem">Archive page</button>
+    <hr class="menu-sep" />
+    <button id="menuDeletePage" class="menu-item danger" type="button" role="menuitem">Delete page</button>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
